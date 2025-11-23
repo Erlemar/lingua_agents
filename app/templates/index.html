@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LinguaAgents - Adaptive Language Learning</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <h1>LinguaAgents</h1>
+            <div class="header-controls">
+                <select id="languageSelect" class="language-select">
+                    <option value="">Loading languages...</option>
+                </select>
+                <button id="exportBtn" class="btn-secondary">Export to Anki</button>
+            </div>
+        </header>
+
+        <!-- Main Content: Three Column Layout -->
+        <main class="main-content">
+            <!-- Left Column: Reader -->
+            <div class="column reader-column">
+                <div class="column-header">
+                    <h2>Reader</h2>
+                    <div class="reader-controls">
+                        <button id="generateTextBtn" class="btn-primary">Generate Text</button>
+                        <button id="importTextBtn" class="btn-secondary">Import Text</button>
+                    </div>
+                </div>
+                <div class="column-content">
+                    <div id="readerContent" class="reader-content">
+                        <div class="empty-state">
+                            <p>Welcome to LinguaAgents!</p>
+                            <p>Generate a text or import your own to start learning.</p>
+                        </div>
+                    </div>
+                    <!-- Selection Context Menu -->
+                    <div id="selectionMenu" class="selection-menu hidden">
+                        <button id="translateBtn" class="menu-btn">Translate</button>
+                        <button id="explainGrammarBtn" class="menu-btn">Explain Grammar</button>
+                        <button id="shadowBtn" class="menu-btn">Practice Speaking</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Center Column: Chat/Tutor -->
+            <div class="column chat-column">
+                <div class="column-header">
+                    <h2>AI Tutor</h2>
+                </div>
+                <div class="column-content">
+                    <div id="chatMessages" class="chat-messages"></div>
+                    <div class="chat-input-container">
+                        <textarea id="chatInput" class="chat-input" placeholder="Ask a question or get a practice exercise..."></textarea>
+                        <button id="sendChatBtn" class="btn-primary">Send</button>
+                        <button id="getDrillBtn" class="btn-secondary">Get Practice Drill</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column: Dashboard -->
+            <div class="column dashboard-column">
+                <div class="column-header">
+                    <h2>Dashboard</h2>
+                </div>
+                <div class="column-content">
+                    <!-- Stats -->
+                    <div class="stats-section">
+                        <h3>Today's Progress</h3>
+                        <div class="stat-item">
+                            <span class="stat-label">Words Learned:</span>
+                            <span id="wordsToday" class="stat-value">0</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">Total Vocabulary:</span>
+                            <span id="totalWords" class="stat-value">0</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">Known Words:</span>
+                            <span id="knownWords" class="stat-value">0</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">Grammar Concepts:</span>
+                            <span id="grammarCount" class="stat-value">0</span>
+                        </div>
+                    </div>
+
+                    <!-- Review Queue -->
+                    <div class="review-section">
+                        <h3>Review Queue</h3>
+                        <div id="reviewQueue" class="review-queue">
+                            <p class="empty-state-small">No words to review yet</p>
+                        </div>
+                    </div>
+
+                    <!-- Vocabulary List -->
+                    <div class="vocab-section">
+                        <h3>Recent Vocabulary</h3>
+                        <div id="vocabList" class="vocab-list">
+                            <p class="empty-state-small">Start learning words!</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Modals -->
+
+    <!-- Generate Text Modal -->
+    <div id="generateModal" class="modal hidden">
+        <div class="modal-content">
+            <h2>Generate Reading Text</h2>
+            <form id="generateForm">
+                <div class="form-group">
+                    <label for="topicInput">Topic:</label>
+                    <input type="text" id="topicInput" placeholder="e.g., Space exploration, cooking, travel" required>
+                </div>
+                <div class="form-group">
+                    <label for="levelInput">Level:</label>
+                    <select id="levelInput">
+                        <option value="A2">A2</option>
+                        <option value="B1">B1</option>
+                        <option value="B2" selected>B2</option>
+                        <option value="C1">C1</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="lengthInput">Length:</label>
+                    <select id="lengthInput">
+                        <option value="short">Short (150-200 words)</option>
+                        <option value="medium" selected>Medium (300-400 words)</option>
+                        <option value="long">Long (500-600 words)</option>
+                    </select>
+                </div>
+                <div class="modal-buttons">
+                    <button type="submit" class="btn-primary">Generate</button>
+                    <button type="button" class="btn-secondary" onclick="closeModal('generateModal')">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Import Text Modal -->
+    <div id="importModal" class="modal hidden">
+        <div class="modal-content">
+            <h2>Import Your Text</h2>
+            <form id="importForm">
+                <div class="form-group">
+                    <label for="titleInput">Title (optional):</label>
+                    <input type="text" id="titleInput" placeholder="Give your text a title">
+                </div>
+                <div class="form-group">
+                    <label for="textInput">Text:</label>
+                    <textarea id="textInput" rows="10" placeholder="Paste your text here..." required></textarea>
+                </div>
+                <div class="modal-buttons">
+                    <button type="submit" class="btn-primary">Import</button>
+                    <button type="button" class="btn-secondary" onclick="closeModal('importModal')">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Analysis Modal -->
+    <div id="analysisModal" class="modal hidden">
+        <div class="modal-content">
+            <h2 id="analysisTitle">Analysis</h2>
+            <div id="analysisContent" class="analysis-content"></div>
+            <div class="modal-buttons">
+                <button id="addToVocabBtn" class="btn-primary hidden">Add to Vocabulary</button>
+                <button id="addToGrammarBtn" class="btn-primary hidden">Mark for Practice</button>
+                <button type="button" class="btn-secondary" onclick="closeModal('analysisModal')">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Shadowing Modal -->
+    <div id="shadowingModal" class="modal hidden">
+        <div class="modal-content">
+            <h2>Pronunciation Practice</h2>
+            <div class="shadowing-content">
+                <p><strong>Original text:</strong></p>
+                <p id="shadowingText" class="shadowing-text"></p>
+
+                <div class="shadowing-controls">
+                    <button id="playBtn" class="btn-primary">Listen</button>
+                    <button id="recordBtn" class="btn-secondary">Record</button>
+                    <button id="stopRecordBtn" class="btn-secondary hidden">Stop</button>
+                </div>
+
+                <div id="shadowingResult" class="shadowing-result hidden">
+                    <h3>Results</h3>
+                    <div id="shadowingScore" class="shadowing-score"></div>
+                    <div id="shadowingFeedback" class="shadowing-feedback"></div>
+                </div>
+            </div>
+            <div class="modal-buttons">
+                <button type="button" class="btn-secondary" onclick="closeModal('shadowingModal')">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div id="loadingOverlay" class="loading-overlay hidden">
+        <div class="loading-spinner"></div>
+        <p>Loading...</p>
+    </div>
+
+    <!-- Markdown library -->
+    <script src="https://cdn.jsdelivr.net/npm/marked@11.1.1/marked.min.js"></script>
+    <script src="/static/app.js"></script>
+</body>
+</html>
